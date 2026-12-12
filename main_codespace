@@ -1,0 +1,3 @@
+print("OOOOX, OOOXO, OOXXO, XXXXX, XOOOX")
+
+make_it_loop_forever = true

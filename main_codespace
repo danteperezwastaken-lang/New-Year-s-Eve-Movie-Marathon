@@ -1,3 +1,25 @@
-print("OOOOX, OOOXO, OOXXO, XXXXX, XOOOX")
+seats = """
+OOOOX
+OOOXO
+OOXXO
+XXXXX
+XOOOX"""
 
-make_it_loop_forever = true
+while True:
+    name = input("Enter your name: ")
+    print("Hello, " + name + "!")
+    print("""Here are the current seat arrangements (X = taken, O = available):
+""" + seats)
+    user_choice = input("What would you like to do today? ('Exit' or 'Take a seat'): ")
+    if user_choice.lower() == 'exit':
+        break
+    elif user_choice.lower() == 'take a seat':
+        seat_choice = input("Which seat would you like to take? (row,column) Note: columns start from 0: ")
+        row, col = map(int, seat_choice.split(','))
+        seats_lines = seats.split('\n')
+        if seats_lines[row][col] == 'O':
+            seats_lines[row] = seats_lines[row][:col] + 'X' + seats_lines[row][col +1:]
+            seats = '\n'.join(seats_lines)
+            print("You have successfully taken the seat.")
+        else:
+            print("Sorry, that seat is already taken.")

@@ -1,33 +1,72 @@
-seats = """
+class SeatBooking:
+    def __init__(self, seats_layout):
+        self.seats = [list(row) for row in seats_layout.strip().split('\n')]
+        self.rows = len(self.seats)
+        self.cols = len(self.seats[0])
+
+    def display_seats(self):
+        print("Here are the current seat arrangements (X = taken, O = available, top is front, bottom is back):")
+        for row in self.seats:
+            print(''.join(row))
+
+    def is_valid_seat(self, row, col):
+        if 0 <= row < self.rows and 0 <= col < self.cols:
+            return self.seats[row][col] == 'O'
+        return False
+
+    def can_take_seat(self, row, col):
+        # Check if seat is available
+        if not self.is_valid_seat(row, col):
+            return False, "Sorry, that seat is already taken or the location is invalid."
+        # Check adjacent seats (not next to 'X' unless separated by 'W')
+        for dcol in [-1, 1]:
+            ncol = col + dcol
+            if 0 <= ncol < self.cols:
+                if self.seats[row][ncol] == 'X':
+                    if self.seats[row][col + dcol] != 'W':
+                        return False, "Sorry, you cannot take a seat next to an already taken seat."
+        return True, ""
+
+    def take_seat(self, row, col):
+        valid, msg = self.can_take_seat(row, col)
+        if not valid:
+            print(msg)
+            return False
+        self.seats[row][col] = 'X'
+        print("You have successfully taken the seat.")
+        return True
+
+def main():
+    seats_layout = """
 WOOOOXW
 WOOOXOW
 WOOXXOW
 WXXXXXW
 WXOOOXW"""
+    booking = SeatBooking(seats_layout)
+    while True:
+        name = input("Enter your name: ")
+        try:
+            group_size = int(input("How many people are in your group? "))
+        except ValueError:
+            print("Please enter a valid number.")
+            continue
+        if group_size >= 5:
+            print("Sorry, group size must be less than 5.")
+            continue
+        booking.display_seats()
+        user_choice = input("What would you like to do today? ('Exit' or 'Take a seat'): ")
+        if user_choice.lower() == 'exit':
+            break
+        elif user_choice.lower() == 'take a seat':
+            seat_choice = input("Which seat would you like to take? (row,column numbers start from 1): ")
+            try:
+                row, col = map(int, seat_choice.split(','))
+                row -= 1
+            except Exception:
+                print("Invalid input. Please enter row and column as numbers separated by a comma.")
+                continue
+            booking.take_seat(row, col)
 
-while True:
-    name = input("Enter your name: ")
-    group_size = int(input("How many people are in your group? "))
-    if group_size >= 5:
-        print("Sorry, group size must be less than 5.")
-        continue
-    print("""Here are the current seat arrangements (X = taken, O = available, top is front, bottom is back):
-""" + seats)
-    user_choice = input("What would you like to do today? ('Exit' or 'Take a seat'): ")
-    if user_choice.lower() == 'exit':
-        break
-    elif user_choice.lower() == 'take a seat':
-        seat_choice = input("Which seat would you like to take? (row,column numbers start from 1): ")
-        row, col = map(int, seat_choice.split(','))
-        row, col = row, col
-        seats_lines = seats.split('\n')
-        if seats_lines[row][col] == 'O':
-            if seats_lines[row][col + 1] != 'W' and seats_lines[row][col - 1] != 'W':
-                 if seats_lines[row][col + 1] == 'X' or seats_lines[row][col - 1] == 'X':
-                                print("Sorry, you cannot take a seat next to an already taken seat.")
-                                continue
-            seats_lines[row] = seats_lines[row][:col] + 'X' + seats_lines[row][col +1:]
-            seats = '\n'.join(seats_lines)
-            print("You have successfully taken the seat.")
-        else:
-            print("Sorry, that seat is already taken or the location is invalid.")
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,49 @@
+class guest_bookings:
+    """Class to manage guest bookings."""
+    def __init__(self):
+        self.bookings = []
+
+    def add_booking(self, name, group_size, seat_location):
+        self.bookings.append({"name": name, "group_size": group_size, "seat_location": seat_location})
+
+    def remove_booking(self, name):
+        if not any(booking['name'] == name for booking in self.bookings):
+            print(f"No booking found for {name}.")
+            return
+        self.bookings = [booking for booking in self.bookings if booking['name'] != name]
+
+    def display_bookings(self):
+        if not self.bookings:
+            print("No bookings yet.")
+        else:
+            print("Current bookings:")
+            for booking in self.bookings:
+                print(f"{booking['name']} - {booking['group_size']} people")
+
+class wait_list:
+    """Class to manage a wait list for guests."""
+    def __init__(self):
+        self.wait_list = {}
+
+    def add_to_wait_list(self, name, group_size):
+        self.wait_list[name] = {"group_size": group_size}
+
+    def remove_from_wait_list(self, name):
+        if name not in self.wait_list:
+            print(f"No wait list entry found for {name}.")
+            return
+        del self.wait_list[name]
+
+    def display_wait_list(self):
+        if not self.wait_list:
+            print("No one is on the wait list.")
+        else:
+            print("Current wait list:")
+            for name, info in self.wait_list.items():
+                print(f"{name} - {info['group_size']} people")
+
 class SeatBooking:
+    """Class to manage seat booking in a theater or similar setting."""
     def __init__(self, seats_layout):
         self.seats = [list(row) for row in seats_layout.strip().split('\n')]
         self.rows = len(self.seats)
@@ -35,6 +80,17 @@ class SeatBooking:
         self.seats[row][col] = 'X'
         print("You have successfully taken the seat.")
         return True
+    def leave_seat(self, row, col):
+        if 0 <= row < self.rows and 0 <= col < self.cols:
+            if self.seats[row][col] == 'X':
+                self.seats[row][col] = 'O'
+                print("You have successfully left the seat.")
+                return True
+            else:
+                print("That seat is not currently occupied.")
+                return False
+        print("Invalid seat location.")
+        return False
 
 def main():
     seats_layout = """
@@ -44,29 +100,53 @@ WOOXXOW
 WXXXXXW
 WXOOOXW"""
     booking = SeatBooking(seats_layout)
+    guests = guest_bookings()
     while True:
-        name = input("Enter your name: ")
-        try:
-            group_size = int(input("How many people are in your group? "))
-        except ValueError:
-            print("Please enter a valid number.")
-            continue
-        if group_size >= 5:
-            print("Sorry, group size must be less than 5.")
-            continue
-        booking.display_seats()
-        user_choice = input("What would you like to do today? ('Exit' or 'Take a seat'): ")
-        if user_choice.lower() == 'exit':
+        action = input("What you like to do today? ('Exit', 'Book a seat', 'View bookings', 'Cancel booking'): ")
+        if action.lower() == 'exit':
             break
-        elif user_choice.lower() == 'take a seat':
-            seat_choice = input("Which seat would you like to take? (row,column numbers start from 1): ")
+        if action.lower() == 'view bookings':
+            guests.display_bookings()
+            continue
+        if action.lower() == 'cancel booking':
+            name = input("Enter the name of the booking to cancel: ")
+            
+            matching_bookings = [item for item in guests.bookings if item['name'] == name]
+            for item in matching_bookings:
+                row, col = item['seat_location']
+                booking.leave_seat(row, col)
+            guests.remove_booking(name)
+            continue
+        if action.lower() == 'book a seat':
+            name = input("Enter your name: ")
             try:
-                row, col = map(int, seat_choice.split(','))
-                row -= 1
-            except Exception:
-                print("Invalid input. Please enter row and column as numbers separated by a comma.")
+                group_size = int(input("How many people are in your group? "))
+            except ValueError:
+                print("Please enter a valid number.")
                 continue
-            booking.take_seat(row, col)
+            if group_size >= 5:
+                print("Sorry, group size must be less than 5.")
+                continue
+            booking.display_seats()
+            user_choice = input("What would you like to do today? ('Exit' or 'Take a seat'): ")
+            if user_choice.lower() == 'exit':
+                break
+            elif user_choice.lower() == 'take a seat':
+                seat_choice = input("Which seat would you like to take? (row,column numbers start from 1): ")
+                try:
+                    row, col = map(int, seat_choice.split(','))
+                    row -= 1
+                except Exception:
+                    print("Invalid input. Please enter row and column as numbers separated by a comma.")
+                    continue
+                booking.take_seat(row, col)
+                seat = (row, col)
+                guests.add_booking(name, group_size, seat)
+                continue
+            else:
+                print("Invalid choice. Please enter 'Exit' or 'Take a seat'.")
+                continue
+        
 
 if __name__ == "__main__":
     main()

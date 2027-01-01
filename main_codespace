@@ -12,13 +12,16 @@ class guest_bookings:
             return
         self.bookings = [booking for booking in self.bookings if booking['name'] != name]
 
+    def clear_bookings(self):
+        self.bookings = []
+
     def display_bookings(self):
         if not self.bookings:
             print("No bookings yet.")
         else:
             print("Current bookings:")
             for booking in self.bookings:
-                print(f"{booking['name']} - {booking['group_size']} people")
+                print(f"{booking['name']} - {booking['group_size']} people. Seat location(Note: rows start at zero): {booking['seat_location']}")
 
 class wait_list:
     """Class to manage a wait list for guests."""
@@ -66,7 +69,7 @@ class SeatBooking:
         if 0 <= row < self.rows and 0 <= col < self.cols:
             return self.seats[row][col] == 'O'
         return False
-
+    
     def can_take_seat(self, row, col):
         # Check if seat is available
         if not self.is_valid_seat(row, col):
@@ -122,10 +125,23 @@ WOOOOXW
 WXXOOOW"""
 
     booking = SeatBooking(seats_layout)
+    current_seats_layout = seats_layout
     guests = guest_bookings()
     waiting_list = wait_list()
     while True:
-        action = input("What you like to do today? ('Exit', 'Enter waiting list', 'View waiting list', 'Cancel waiting list', 'Book a seat', 'View bookings', 'Cancel booking', 'Seat a guest from waiting list'): ")
+        action = input("What you like to do today? ('Exit', 'Enter waiting list', 'View waiting list', 'Cancel waiting list', 'Book a seat', 'View bookings', 'Cancel booking', 'Seat a guest from waiting list', 'Change to next show'): ")
+        
+        if action.lower() == 'change to next show':
+            # Move all current bookings to the waiting list and clear the bookings
+            for booking in guests.bookings:
+                name = booking['name']
+                group_size = booking['group_size']
+                waiting_list.add_to_wait_list(name, group_size)
+            guests.clear_bookings()
+            current_seats_layout = seats_layout2
+            booking = SeatBooking(current_seats_layout)
+            continue
+        
         if action.lower() == 'exit':
             break
         

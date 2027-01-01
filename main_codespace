@@ -99,12 +99,38 @@ WOOOXOW
 WOOXXOW
 WXXXXXW
 WXOOOXW"""
+    seats_layout2 = """
+WXOOXOW
+WOXOOOW
+WOOOXOW
+WXOOOXW
+WOOOOOW"""
+    seats_layout3 = """
+WXXXXXW
+WOXOOOW
+WOOOXOW
+WOOOOXW
+WXXOOOW"""
+
     booking = SeatBooking(seats_layout)
     guests = guest_bookings()
+    waiting_list = wait_list()
     while True:
-        action = input("What you like to do today? ('Exit', 'Book a seat', 'View bookings', 'Cancel booking'): ")
+        action = input("What you like to do today? ('Exit', 'Enter waiting list', 'View waiting list', 'Cancel waiting list', 'Book a seat', 'View bookings', 'Cancel booking'): ")
         if action.lower() == 'exit':
             break
+        if action.lower() == 'enter waiting list':
+            name = input("Enter your name to join the waiting list: ")
+            group_size = int(input("How many people are in your group? "))
+            waiting_list.add_to_wait_list(name, group_size)
+            continue
+        if action.lower() == 'view waiting list':
+            waiting_list.display_wait_list()
+            continue
+        if action.lower() == 'cancel waiting list':
+            name = input("Enter the name to remove from the waiting list: ")
+            waiting_list.remove_from_wait_list(name)
+            continue
         if action.lower() == 'view bookings':
             guests.display_bookings()
             continue

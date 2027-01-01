@@ -28,6 +28,14 @@ class wait_list:
     def add_to_wait_list(self, name, group_size):
         self.wait_list[name] = {"group_size": group_size}
 
+    def is_in_wait_list(self, name):
+        return name in self.wait_list
+    
+    def get_group_size(self, name):
+        if name in self.wait_list:
+            return self.wait_list[name]['group_size']
+        return None
+    
     def remove_from_wait_list(self, name):
         if name not in self.wait_list:
             print(f"No wait list entry found for {name}.")
@@ -80,6 +88,7 @@ class SeatBooking:
         self.seats[row][col] = 'X'
         print("You have successfully taken the seat.")
         return True
+    
     def leave_seat(self, row, col):
         if 0 <= row < self.rows and 0 <= col < self.cols:
             if self.seats[row][col] == 'X':
@@ -116,24 +125,60 @@ WXXOOOW"""
     guests = guest_bookings()
     waiting_list = wait_list()
     while True:
-        action = input("What you like to do today? ('Exit', 'Enter waiting list', 'View waiting list', 'Cancel waiting list', 'Book a seat', 'View bookings', 'Cancel booking'): ")
+        action = input("What you like to do today? ('Exit', 'Enter waiting list', 'View waiting list', 'Cancel waiting list', 'Book a seat', 'View bookings', 'Cancel booking', 'Seat a guest from waiting list'): ")
         if action.lower() == 'exit':
             break
+        
         if action.lower() == 'enter waiting list':
             name = input("Enter your name to join the waiting list: ")
             group_size = int(input("How many people are in your group? "))
             waiting_list.add_to_wait_list(name, group_size)
             continue
+        
         if action.lower() == 'view waiting list':
             waiting_list.display_wait_list()
             continue
+        
         if action.lower() == 'cancel waiting list':
             name = input("Enter the name to remove from the waiting list: ")
             waiting_list.remove_from_wait_list(name)
             continue
+        
+        if action.lower() == 'seat a guest from waiting list':
+            name = input("Enter the name of the guest to seat from the waiting list: ")
+            if not waiting_list.is_in_wait_list(name):
+                print("Guest not found in the waiting list.")
+                continue
+            group_size = waiting_list.get_group_size(name)
+            if group_size is None:
+                print("Unable to determine group size for the guest.")
+                continue
+            booking.display_seats()
+            user_choice = input("What would you like to do today? ('Exit' or 'Take a seat'): ")
+            if user_choice.lower() == 'exit':
+                break
+            elif user_choice.lower() == 'take a seat':
+                seat_choice = input("Which seat would you like to take? (row,column numbers start from 1): ")
+                try:
+                    row, col = map(int, seat_choice.split(','))
+                    row -= 1
+                except Exception:
+                    print("Invalid input. Please enter row and column as numbers separated by a comma.")
+                    continue
+                booking.take_seat(row, col)
+                seat = (row, col)
+                guests.add_booking(name, group_size, seat)
+                waiting_list.remove_from_wait_list(name)
+                continue
+            else:
+                print("Invalid choice. Please enter 'Exit' or 'Take a seat'.")
+                continue
+            continue
+        
         if action.lower() == 'view bookings':
             guests.display_bookings()
             continue
+        
         if action.lower() == 'cancel booking':
             name = input("Enter the name of the booking to cancel: ")
             
@@ -143,6 +188,7 @@ WXXOOOW"""
                 booking.leave_seat(row, col)
             guests.remove_booking(name)
             continue
+        
         if action.lower() == 'book a seat':
             name = input("Enter your name: ")
             try:
